@@ -4,6 +4,7 @@ import Header from "./Header";
 import Loading from "./Loading";
 import Error from "./Error";
 import Question from "./Question";
+import Startscreen from "./Startscreen";
 
 const initialState = {
   questions: [],
@@ -28,6 +29,7 @@ function reducer(state, action) {
 }
 function App() {
   const [{ questions, status }, dispatch] = useReducer(reducer, initialState);
+  const numberOfQuestions = questions.length;
   useEffect(function () {
     fetch("http://localhost:4000/questions")
       .then((res) => res.json())
@@ -47,13 +49,11 @@ function App() {
     <>
       <div>
         <Header>
-          <Question>
-            {" "}
-            <div className="text-white">
-              <h2 className="text-2xl font-bold">Questions Ready!</h2>
-              <p>Total Questions: {questions.length}</p>
-            </div>
-          </Question>
+          {status === "ready" && (
+            <Question>
+              <Startscreen numberOfQuestions={numberOfQuestions} />
+            </Question>
+          )}
         </Header>
       </div>
     </>
