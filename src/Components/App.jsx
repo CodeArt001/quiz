@@ -9,13 +9,16 @@ import Loadquestions from "./Loadquestions";
 import Nextbutton from "./Nextbutton";
 import Progress from "./Progress";
 import Finished from "./Finished";
+import Timer from "./Timer";
 
+const SECS_PER_QUESTION = 30;
 const initialState = {
   questions: [],
   status: "loading",
   index: 0,
   answer: null,
   points: 0,
+  secondsRemaining: null,
 };
 function reducer(state, action) {
   switch (action.type) {
@@ -34,6 +37,7 @@ function reducer(state, action) {
       return {
         ...state,
         status: "active",
+        secondsRemaining: state.questions.length * SECS_PER_QUESTION,
       };
     case "newAnswer":
       const question = state.questions.at(state.index);
@@ -57,15 +61,27 @@ function reducer(state, action) {
         ...state,
         status: "finished",
       };
+    case "restart":
+      return {
+        ...initialState,
+        questions: state.questions,
+        status: "ready",
+      };
+    case "tick":
+      return {
+        ...state,
+        secondsRemaining: state.secondsRemaining - 1,
+        status: state.secondsRemaining === 0 ? "finished" : state.status,
+      };
     default:
       throw new Error("Action Unknowns");
   }
 }
 function App() {
-  const [{ questions, status, index, answer, points }, dispatch] = useReducer(
-    reducer,
-    initialState
-  );
+  const [
+    { questions, status, index, answer, points, secondsRemaining },
+    dispatch,
+  ] = useReducer(reducer, initialState);
   const numberOfQuestions = questions.length;
   const maxPossiblePoints = questions.reduce(
     (Prev, cur) => Prev + cur.points,
@@ -99,7 +115,11 @@ function App() {
             </Question>
           )}
           {status === "finished" && (
-            <Finished points={points} maxPossiblePoints={maxPossiblePoints} />
+            <Finished
+              points={points}
+              maxPossiblePoints={maxPossiblePoints}
+              dispatch={dispatch}
+            />
           )}
 
           {status === "active" && (
@@ -116,12 +136,18 @@ function App() {
                 dispatch={dispatch}
                 answer={answer}
               />
-              <Nextbutton
-                dispatch={dispatch}
-                answer={answer}
-                index={index}
-                numberOfQuestions={numberOfQuestions}
-              />
+              <footer className="flex flex-row items-center text-white">
+                <Timer
+                  dispatch={dispatch}
+                  secondsRemaining={secondsRemaining}
+                />
+                <Nextbutton
+                  dispatch={dispatch}
+                  answer={answer}
+                  index={index}
+                  numberOfQuestions={numberOfQuestions}
+                />
+              </footer>
             </>
           )}
         </Header>
